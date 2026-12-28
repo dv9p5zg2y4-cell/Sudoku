@@ -1,0 +1,7 @@
+(function(root){
+const L=typeof module==='object'?require('./logic').SudokuLogic:root.SudokuLogic;
+const H=typeof module==='object'?require('./history').SudokuHistory:root.SudokuHistory;
+const key=([i,d])=>i*9+d;
+function exclusions(h){const out=new Map();for(const n of H.path(h)){const prev=n.parent===null?null:h.nodes[n.parent];if(n.kind==='restart'||prev&&prev.state.board.some((v,i)=>v&&v!==n.state.board[i]))out.clear();if(prev)for(let i=0;i<81;i++)for(const d of n.state.notes[i])if(!prev.state.notes[i].includes(d))out.delete(key([i,d]));if(['assist','manual-proof'].includes(n.kind))for(const a of n.meta?.remove||[])if(Array.isArray(a)&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<81&&Number.isInteger(a[1])&&a[1]>=1&&a[1]<=9)out.set(key(a),a); }return [...out.values()];}
+function match(board,before,after,excluded){const c=L.candidates(board);for(const [i,d] of excluded)c[i]=c[i].filter(x=>x!==d);const removed=[];for(let i=0;i<81;i++){if(after[i].some(d=>!before[i].includes(d)))return null;for(const d of before[i])if(!after[i].includes(d)&&c[i].includes(d))removed.push([i,d]);}if(!removed.length)return null;const keys=new Set(removed.map(key));const r=L.inspect(board,c,false,true,['Pointing','Claiming','Naked Pair','Hidden Pair','Naked Triple','Hidden Triple','Naked Quad','Hidden Quad']);if(r.error)return null;const matches=r.steps.filter(s=>s.remove.length===keys.size&&s.remove.every(a=>keys.has(key(a))));return matches.length===1?matches[0]:null;}
+root.SharedProgress={exclusions,match};})(typeof module==='object'?module.exports:globalThis);
