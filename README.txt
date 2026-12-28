@@ -1,2 +1,2 @@
-SUDOKU v0.4 OBSERVATION RC3 DEV4
-Internal validation build. Browser and iPhone tests pending.
+SUDOKU v0.4 OBSERVATION RC4
+Release candidate for device testing. iPhone validation pending.
