@@ -1,0 +1,2 @@
+importScripts('logic.js','links.js');
+self.onmessage=({data:m})=>{try{const r=SudokuLogic.inspect(m.board,m.candidates,true,true);if(r.error)throw Error(r.error);const seen=new Set(),matches=[];for(const s of r.structures){if(!Array.isArray(s.focus)||!m.selected.every(i=>s.focus.includes(i)))continue;const key=JSON.stringify([s.type,[...s.focus].sort((a,b)=>a-b),s.digits,s.remove,s.place]);if(seen.has(key))continue;seen.add(key);matches.push(s)}self.postMessage({matches:matches.slice(0,100),total:matches.length});}catch(e){self.postMessage({error:e.message})}};
